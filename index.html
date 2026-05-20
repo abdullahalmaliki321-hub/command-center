@@ -1,0 +1,1659 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚡ Command Center Ngabs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ================================================================
+   ROOT & RESET
+   ================================================================ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #0b0e14;
+  --bg-1:     #111520;
+  --bg-2:     #161c2a;
+  --bg-3:     #1d2438;
+  --border:   #252e45;
+  --border-2: #2e3a56;
+  --glow:     rgba(99,102,241,0.18);
+
+  --text:     #dde3f0;
+  --text-2:   #8b96b0;
+  --text-3:   #4d5975;
+
+  --indigo:   #6366f1;
+  --indigo-h: #818cf8;
+  --green:    #22c55e;
+  --green-d:  #16a34a;
+  --amber:    #f59e0b;
+  --amber-d:  #d97706;
+  --red:      #ef4444;
+  --blue:     #38bdf8;
+  --purple:   #a78bfa;
+  --teal:     #2dd4bf;
+  --orange:   #fb923c;
+  --pink:     #f472b6;
+
+  --r-sm: 5px;
+  --r:    8px;
+  --r-lg: 12px;
+  --r-xl: 16px;
+
+  --mono: 'Space Mono', monospace;
+  --sans: 'DM Sans', sans-serif;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.6;
+  min-height: 100vh;
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(99,102,241,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse at 80% 100%, rgba(34,197,94,0.04) 0%, transparent 60%);
+}
+
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border-2); border-radius: 99px; }
+
+/* ================================================================
+   LAYOUT
+   ================================================================ */
+.wrap { max-width: 1080px; margin: 0 auto; padding: 16px; }
+
+/* ================================================================
+   HEADER
+   ================================================================ */
+.header {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  padding: 18px 22px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+}
+.header::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--indigo), transparent);
+  opacity: 0.6;
+}
+
+.header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.brand h1 {
+  font-family: var(--mono);
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: -0.3px;
+}
+.brand h1 span { color: var(--indigo); }
+.brand p {
+  font-size: 11px;
+  color: var(--text-3);
+  margin-top: 2px;
+  font-family: var(--mono);
+}
+
+.save-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-family: var(--mono);
+  padding: 5px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-2);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.save-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--text-3); transition: background 0.3s; }
+.save-pill.saving .save-dot { background: var(--amber); animation: blink .7s infinite; }
+.save-pill.saved .save-dot { background: var(--green); }
+.save-pill.error .save-dot { background: var(--red); }
+
+@keyframes blink { 0%,100% { opacity:1 } 50% { opacity:.2 } }
+
+.header-row2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tab-group {
+  display: flex;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  padding: 3px;
+  gap: 2px;
+}
+.tab-btn {
+  padding: 5px 13px;
+  border: none;
+  border-radius: var(--r-sm);
+  background: transparent;
+  color: var(--text-3);
+  font-size: 12px;
+  font-family: var(--mono);
+  cursor: pointer;
+  transition: all .2s;
+  letter-spacing: .3px;
+}
+.tab-btn.active { background: var(--bg-3); color: var(--text); }
+.tab-btn:hover:not(.active) { color: var(--text-2); }
+
+input[type="date"].date-picker {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  color: var(--text);
+  padding: 6px 11px;
+  font-size: 12px;
+  font-family: var(--mono);
+  cursor: pointer;
+}
+input[type="date"].date-picker:focus { outline: none; border-color: var(--indigo); }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  background: var(--bg-2);
+  color: var(--text-2);
+  font-size: 12px;
+  font-family: var(--mono);
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+  letter-spacing: .3px;
+}
+.btn:hover { border-color: var(--border-2); color: var(--text); background: var(--bg-3); }
+.btn.primary { background: var(--indigo); border-color: var(--indigo); color: #fff; }
+.btn.primary:hover { background: var(--indigo-h); border-color: var(--indigo-h); }
+.btn.danger:hover { border-color: var(--red); color: var(--red); background: rgba(239,68,68,.08); }
+
+/* ================================================================
+   NOTICE BAR
+   ================================================================ */
+.notice {
+  background: rgba(245,158,11,.07);
+  border: 1px solid rgba(245,158,11,.25);
+  border-radius: var(--r);
+  padding: 9px 14px;
+  font-size: 12px;
+  color: var(--amber);
+  margin-bottom: 12px;
+  display: none;
+  gap: 8px;
+  align-items: center;
+}
+.notice a { color: var(--amber); }
+
+/* ================================================================
+   CARD
+   ================================================================ */
+.card {
+  background: var(--bg-1);
+  border: 1px solid var(--border);
+  border-radius: var(--r-xl);
+  margin-bottom: 12px;
+  overflow: hidden;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-bottom: 1px solid var(--border);
+}
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  font-family: var(--mono);
+  letter-spacing: .3px;
+  text-transform: uppercase;
+}
+.card-body { padding: 16px 18px; }
+
+/* ================================================================
+   FORM ELEMENTS
+   ================================================================ */
+.fg { margin-bottom: 12px; }
+.fg:last-child { margin-bottom: 0; }
+
+label.lbl {
+  display: block;
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--mono);
+  color: var(--text-3);
+  text-transform: uppercase;
+  letter-spacing: .7px;
+  margin-bottom: 5px;
+}
+
+.fi, .fta, .fsel {
+  width: 100%;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  color: var(--text);
+  padding: 7px 10px;
+  font-size: 13px;
+  font-family: var(--sans);
+  transition: border-color .15s;
+  resize: vertical;
+}
+.fi:focus, .fta:focus, .fsel:focus { outline: none; border-color: var(--indigo); }
+.fi::placeholder, .fta::placeholder { color: var(--text-3); }
+.fta { min-height: 76px; }
+.fsel option { background: var(--bg-2); }
+
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+@media (max-width:620px) {
+  .grid-2, .grid-3 { grid-template-columns: 1fr; }
+}
+
+/* ================================================================
+   BADGES
+   ================================================================ */
+.badge {
+  font-size: 10px; font-weight: 700; padding: 2px 8px;
+  border-radius: 99px; font-family: var(--mono);
+}
+.b-red    { background: rgba(239,68,68,.1);   color: var(--red); }
+.b-blue   { background: rgba(56,189,248,.1);  color: var(--blue); }
+.b-purple { background: rgba(167,139,250,.1); color: var(--purple); }
+.b-green  { background: rgba(34,197,94,.1);   color: var(--green); }
+.b-amber  { background: rgba(245,158,11,.1);  color: var(--amber); }
+.b-teal   { background: rgba(45,212,191,.1);  color: var(--teal); }
+.b-indigo { background: rgba(99,102,241,.1);  color: var(--indigo); }
+
+/* ================================================================
+   TASK ITEM
+   ================================================================ */
+.task-list { display: flex; flex-direction: column; gap: 7px; }
+
+.task-item {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  overflow: hidden;
+  transition: border-color .15s;
+}
+.task-item:hover { border-color: var(--border-2); }
+.task-item.done { opacity: .55; border-style: dashed; }
+
+.task-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 9px 12px;
+}
+
+.task-cb {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 15px; height: 15px;
+  border: 1.5px solid var(--border-2);
+  border-radius: 4px;
+  cursor: pointer;
+  flex-shrink: 0;
+  position: relative;
+  transition: all .15s;
+  background: var(--bg-2);
+}
+.task-cb:checked { background: var(--green); border-color: var(--green); }
+.task-cb:checked::after {
+  content: '✓';
+  position: absolute; top: -1px; left: 2px;
+  font-size: 10px; color: var(--bg); font-weight: 900;
+}
+
+.task-name {
+  flex: 1; background: transparent; border: none;
+  color: var(--text); font-size: 13px; font-family: var(--sans);
+}
+.task-name:focus { outline: none; }
+.task-name.striked { text-decoration: line-through; color: var(--text-3); }
+
+/* quick meta in header */
+.task-quick-meta {
+  display: flex; gap: 4px; align-items: center; flex-shrink: 0;
+}
+.qm-chip {
+  font-size: 9px; padding: 1px 6px; border-radius: 99px;
+  font-family: var(--mono); font-weight: 700;
+  background: var(--bg-2); border: 1px solid var(--border);
+  color: var(--text-2); white-space: nowrap; max-width: 80px;
+  overflow: hidden; text-overflow: ellipsis;
+  cursor: default;
+}
+
+.expand-btn {
+  background: none; border: none; color: var(--text-3);
+  cursor: pointer; padding: 2px 5px; border-radius: 4px;
+  font-size: 10px; transition: all .15s; flex-shrink: 0;
+  font-family: var(--mono);
+}
+.expand-btn:hover { color: var(--text); background: var(--bg-2); }
+
+.task-detail {
+  display: none; padding: 0 12px 12px;
+}
+.task-detail.open { display: block; }
+
+.td-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.td-item label {
+  display: block;
+  font-size: 9px; font-weight: 700;
+  font-family: var(--mono); color: var(--text-3);
+  text-transform: uppercase; letter-spacing: .6px;
+  margin-bottom: 3px;
+}
+
+.ts, .ti {
+  width: 100%;
+  background: var(--bg-1); border: 1px solid var(--border);
+  border-radius: var(--r-sm); color: var(--text);
+  padding: 5px 8px; font-size: 12px; font-family: var(--sans);
+}
+.ts:focus, .ti:focus { outline: none; border-color: var(--indigo); }
+.ts option { background: var(--bg-2); }
+
+.task-notes-i {
+  width: 100%;
+  background: var(--bg-1); border: 1px solid var(--border);
+  border-radius: var(--r-sm); color: var(--text);
+  padding: 5px 8px; font-size: 12px; font-family: var(--sans);
+  resize: none; min-height: 44px;
+}
+.task-notes-i:focus { outline: none; border-color: var(--indigo); }
+
+.task-del-btn {
+  background: none; border: none; color: var(--text-3);
+  font-size: 11px; cursor: pointer; padding: 3px 7px;
+  border-radius: var(--r-sm); transition: all .15s;
+  font-family: var(--mono);
+}
+.task-del-btn:hover { color: var(--red); background: rgba(239,68,68,.08); }
+
+.add-task-btn {
+  display: flex; align-items: center; gap: 6px;
+  width: 100%; padding: 9px 12px; margin-top: 8px;
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: var(--r); color: var(--text-3);
+  font-size: 12px; cursor: pointer;
+  transition: all .15s; font-family: var(--mono);
+}
+.add-task-btn:hover { border-color: var(--indigo); color: var(--indigo); background: var(--glow); }
+
+/* ================================================================
+   DASHBOARD STYLES
+   ================================================================ */
+.dash-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+@media (max-width:700px) { .dash-stat-grid { grid-template-columns: repeat(2,1fr); } }
+@media (max-width:420px) { .dash-stat-grid { grid-template-columns: repeat(2,1fr); } }
+
+.stat-box {
+  background: var(--bg-2);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  padding: 16px 14px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.stat-box::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px;
+}
+.stat-box.c-indigo::after { background: var(--indigo); }
+.stat-box.c-green::after  { background: var(--green); }
+.stat-box.c-amber::after  { background: var(--amber); }
+.stat-box.c-red::after    { background: var(--red); }
+
+.stat-num {
+  font-size: 30px; font-weight: 700;
+  font-family: var(--mono); line-height: 1.2;
+  margin-bottom: 5px;
+}
+.stat-box.c-indigo .stat-num { color: var(--indigo); }
+.stat-box.c-green  .stat-num { color: var(--green); }
+.stat-box.c-amber  .stat-num { color: var(--amber); }
+.stat-box.c-red    .stat-num { color: var(--red); }
+
+.stat-lbl {
+  font-size: 10px; color: var(--text-3);
+  text-transform: uppercase; letter-spacing: .5px;
+  font-family: var(--mono); font-weight: 700;
+}
+
+/* progress bar */
+.prog-card {
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 16px 18px; margin-bottom: 12px;
+}
+.prog-top {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 10px;
+}
+.prog-name {
+  font-size: 12px; font-weight: 700; font-family: var(--mono);
+  color: var(--text-2); text-transform: uppercase; letter-spacing: .4px;
+}
+.prog-pct {
+  font-size: 24px; font-weight: 700; font-family: var(--mono);
+}
+.prog-track {
+  background: var(--bg); border-radius: 99px; height: 7px; overflow: hidden;
+  margin-bottom: 8px;
+}
+.prog-fill {
+  height: 100%; border-radius: 99px;
+  background: linear-gradient(90deg, var(--indigo), var(--indigo-h));
+  transition: width .6s ease;
+}
+.prog-fill.g { background: linear-gradient(90deg, var(--green-d), var(--green)); }
+.prog-fill.a { background: linear-gradient(90deg, var(--amber-d), var(--amber)); }
+.prog-meta { font-size: 11px; color: var(--text-3); font-family: var(--mono); }
+
+/* breakdown */
+.bk-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px;
+}
+@media (max-width:640px) { .bk-grid { grid-template-columns: 1fr; } }
+
+.bk-card {
+  background: var(--bg-2); border: 1px solid var(--border);
+  border-radius: var(--r-lg); padding: 16px;
+}
+.bk-title {
+  font-size: 10px; font-weight: 700; font-family: var(--mono);
+  color: var(--text-3); text-transform: uppercase; letter-spacing: .6px;
+  margin-bottom: 12px;
+}
+.bk-row {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+}
+.bk-row:last-child { margin-bottom: 0; }
+.bk-lbl {
+  font-size: 11px; color: var(--text); min-width: 90px; flex-shrink: 0;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 140px;
+}
+.bk-bar-track { flex: 1; background: var(--bg); border-radius: 99px; height: 5px; overflow: hidden; }
+.bk-bar-fill  { height: 100%; border-radius: 99px; background: var(--indigo); transition: width .5s; }
+.bk-count { font-size: 10px; color: var(--text-2); min-width: 40px; text-align: right; font-family: var(--mono); flex-shrink: 0; }
+.bk-pct   { font-size: 10px; color: var(--text-3); min-width: 32px; text-align: right; font-family: var(--mono); flex-shrink: 0; }
+
+/* week grid */
+.week-grid {
+  display: grid; grid-template-columns: repeat(7,1fr); gap: 6px;
+  margin-bottom: 12px;
+}
+.wday {
+  background: var(--bg); border: 1px solid var(--border); border-radius: var(--r);
+  padding: 10px 5px; text-align: center; cursor: pointer; transition: all .15s;
+}
+.wday:hover { border-color: var(--indigo); }
+.wday.is-today { border-color: var(--indigo); background: var(--glow); }
+.wday.no-data { opacity: .4; pointer-events: none; }
+.wday-name { font-size: 9px; font-family: var(--mono); color: var(--text-3); text-transform: uppercase; margin-bottom: 4px; letter-spacing: .4px; }
+.wday-num  { font-size: 15px; font-weight: 700; font-family: var(--mono); color: var(--text); margin-bottom: 4px; }
+.wday-pct  { font-size: 9px; color: var(--text-3); font-family: var(--mono); }
+.wday-mini { height: 3px; background: var(--bg-2); border-radius: 99px; margin-top: 5px; overflow: hidden; }
+.wday-mini-fill { height: 100%; border-radius: 99px; background: var(--green); }
+
+.empty-state {
+  text-align: center; padding: 32px 20px; color: var(--text-3);
+}
+.empty-icon { font-size: 28px; margin-bottom: 8px; }
+.empty-text { font-size: 12px; font-family: var(--mono); }
+
+/* tab content */
+.tab-pane { display: none; }
+.tab-pane.active { display: block; }
+
+/* ================================================================
+   MODAL
+   ================================================================ */
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,.72); z-index: 999;
+  align-items: center; justify-content: center;
+}
+.overlay.open { display: flex; }
+.modal {
+  background: var(--bg-1); border: 1px solid var(--border-2);
+  border-radius: var(--r-xl); padding: 24px; width: 90%; max-width: 460px;
+}
+.modal h2 { font-size: 15px; font-family: var(--mono); margin-bottom: 6px; }
+.modal p  { font-size: 12px; color: var(--text-2); margin-bottom: 16px; }
+.modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+
+.setup-steps {
+  background: var(--bg); border-radius: var(--r); padding: 12px;
+  font-size: 11px; color: var(--text-3); font-family: var(--mono);
+  line-height: 2; margin-top: 10px;
+}
+.setup-steps code { color: var(--indigo); }
+
+/* ================================================================
+   TOAST
+   ================================================================ */
+.toast-wrap {
+  position: fixed; bottom: 18px; right: 18px; z-index: 1000;
+  display: flex; flex-direction: column; gap: 6px;
+}
+.toast {
+  background: var(--bg-2); border: 1px solid var(--border-2);
+  border-radius: var(--r); padding: 9px 14px;
+  font-size: 12px; font-family: var(--mono);
+  min-width: 190px; display: flex; align-items: center; gap: 8px;
+  animation: tsIn .2s ease;
+}
+.toast.ok  { border-color: rgba(34,197,94,.4); color: var(--green); }
+.toast.err { border-color: rgba(239,68,68,.4); color: var(--red); }
+.toast.inf { border-color: rgba(56,189,248,.4); color: var(--blue); }
+@keyframes tsIn { from { transform: translateX(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ================================================================
+   MISC UTILS
+   ================================================================ */
+hr.sep { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+.flex-gap8 { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+
+  <!-- SETUP NOTICE -->
+  <div class="notice" id="setupNotice">
+    <span>⚠</span>
+    <span>API URL belum dikonfigurasi. <a href="#" onclick="openModal();return false">Klik di sini</a> untuk setup Google Apps Script.</span>
+  </div>
+
+  <!-- ============ HEADER ============ -->
+  <div class="header">
+    <div class="header-top">
+      <div class="brand">
+        <h1>⚡ Command <span>Center</span> Ngabs</h1>
+        <p>// pusat kerja harian · fokus · task · AI/Codex · progress</p>
+      </div>
+      <div class="save-pill idle" id="savePill">
+        <span class="save-dot"></span>
+        <span id="saveLabel">SIAP</span>
+      </div>
+    </div>
+    <div class="header-row2">
+      <div class="tab-group">
+        <button class="tab-btn active" onclick="goTab('daily')">📋 HARIAN</button>
+        <button class="tab-btn" onclick="goTab('dash')">📊 DASHBOARD</button>
+      </div>
+      <input type="date" class="date-picker" id="datePicker">
+      <button class="btn" onclick="doRefresh()">↻ Refresh</button>
+      <button class="btn primary" onclick="doSave()">💾 Simpan</button>
+      <button class="btn" onclick="openModal()">⚙</button>
+    </div>
+  </div>
+
+  <!-- ============ TAB: HARIAN ============ -->
+  <div class="tab-pane active" id="pane-daily">
+
+    <!-- FOKUS -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">🎯 <span>Fokus Hari Ini</span></div>
+      </div>
+      <div class="card-body">
+        <div class="grid-2" style="margin-bottom:12px">
+          <div class="fg">
+            <label class="lbl">Fokus Utama</label>
+            <input class="fi" id="focusMain" type="text" placeholder="Apa yang paling penting hari ini?">
+          </div>
+          <div class="fg">
+            <label class="lbl">Fokus Pendamping</label>
+            <input class="fi" id="focusSecondary" type="text" placeholder="Fokus kedua...">
+          </div>
+        </div>
+        <div class="fg">
+          <label class="lbl">Catatan Fokus</label>
+          <textarea class="fta" id="focusNotes" style="min-height:54px" placeholder="Konteks atau catatan tambahan..."></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- KERJA BERAT -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">🔥 <span>Kerja Berat</span> <span class="badge b-red" id="bg-heavy">0/0</span></div>
+        <button class="btn" style="padding:4px 10px;font-size:11px" onclick="addTask('heavy')">+ Task</button>
+      </div>
+      <div class="card-body">
+        <div class="task-list" id="list-heavy"></div>
+        <button class="add-task-btn" onclick="addTask('heavy')">+ Tambah task kerja berat</button>
+      </div>
+    </div>
+
+    <!-- KERJA RINGAN -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">💼 <span>Kerja Ringan</span> <span class="badge b-blue" id="bg-light">0/0</span></div>
+        <button class="btn" style="padding:4px 10px;font-size:11px" onclick="addTask('light')">+ Task</button>
+      </div>
+      <div class="card-body">
+        <div class="task-list" id="list-light"></div>
+        <button class="add-task-btn" onclick="addTask('light')">+ Tambah task kerja ringan</button>
+      </div>
+    </div>
+
+    <!-- AI / CODEX -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">🤖 <span>Perlu AI / Codex</span> <span class="badge b-purple" id="bg-ai">0/0</span></div>
+        <button class="btn" style="padding:4px 10px;font-size:11px" onclick="addTask('ai_codex')">+ Task</button>
+      </div>
+      <div class="card-body">
+        <div class="task-list" id="list-ai_codex"></div>
+        <button class="add-task-btn" onclick="addTask('ai_codex')">+ Tambah task AI / Codex</button>
+      </div>
+    </div>
+
+    <!-- CATATAN HASIL -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">📝 <span>Catatan Hasil Hari Ini</span></div>
+      </div>
+      <div class="card-body">
+        <div class="grid-2" style="margin-bottom:12px">
+          <div class="fg">
+            <label class="lbl">✅ Yang Sudah Dikerjakan</label>
+            <textarea class="fta" id="doneToday" placeholder="Sebutkan apa saja yang selesai..."></textarea>
+          </div>
+          <div class="fg">
+            <label class="lbl">⏳ Yang Belum Selesai</label>
+            <textarea class="fta" id="unfinished" placeholder="Masih tertunda..."></textarea>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="fg">
+            <label class="lbl">🚧 Kendala</label>
+            <textarea class="fta" id="blockers" placeholder="Hambatan yang ditemui..."></textarea>
+          </div>
+          <div class="fg">
+            <label class="lbl">➡️ Next Action Besok</label>
+            <textarea class="fta" id="nextAction" placeholder="Prioritas untuk besok..."></textarea>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- REVIEW -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">🔍 <span>Review Singkat</span></div>
+      </div>
+      <div class="card-body">
+        <div class="grid-3">
+          <div class="fg">
+            <label class="lbl">Progress Hari Ini</label>
+            <input class="fi" id="revProgress" type="text" placeholder="Misal: 70% selesai">
+          </div>
+          <div class="fg">
+            <label class="lbl">Hal yang Bikin Macet</label>
+            <input class="fi" id="revBlocker" type="text" placeholder="Apa yang menghambat?">
+          </div>
+          <div class="fg">
+            <label class="lbl">Prioritas Berikutnya</label>
+            <input class="fi" id="revNext" type="text" placeholder="Fokus selanjutnya...">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="flex-gap8" style="padding-bottom:16px">
+      <button class="btn danger" onclick="doReset()">🗑 Reset Form Tanggal Ini</button>
+    </div>
+
+  </div><!-- /pane-daily -->
+
+  <!-- ============ TAB: DASHBOARD ============ -->
+  <div class="tab-pane" id="pane-dash">
+
+    <!-- DAILY PROGRESS -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">📊 <span>Progress Harian</span>
+          <span class="badge b-indigo" id="dashDayLbl">Hari ini</span>
+        </div>
+      </div>
+      <div class="card-body">
+
+        <div class="dash-stat-grid">
+          <div class="stat-box c-indigo">
+            <div class="stat-num" id="sTotal">0</div>
+            <div class="stat-lbl">Total Task</div>
+          </div>
+          <div class="stat-box c-green">
+            <div class="stat-num" id="sDone">0</div>
+            <div class="stat-lbl">Selesai</div>
+          </div>
+          <div class="stat-box c-amber">
+            <div class="stat-num" id="sProgress">0</div>
+            <div class="stat-lbl">In Progress</div>
+          </div>
+          <div class="stat-box c-red">
+            <div class="stat-num" id="sRemain">0</div>
+            <div class="stat-lbl">Belum Selesai</div>
+          </div>
+        </div>
+
+        <div class="prog-card">
+          <div class="prog-top">
+            <span class="prog-name">Progress Hari Ini</span>
+            <span class="prog-pct" id="dailyPct" style="color:var(--indigo)">0%</span>
+          </div>
+          <div class="prog-track">
+            <div class="prog-fill" id="dailyBar" style="width:0%"></div>
+          </div>
+          <div class="prog-meta" id="dailyMeta">Belum ada task.</div>
+        </div>
+
+        <div class="bk-grid">
+          <div class="bk-card">
+            <div class="bk-title">📁 Per Kategori</div>
+            <div id="bkCategory"></div>
+          </div>
+          <div class="bk-card">
+            <div class="bk-title">🏷 Per Status</div>
+            <div id="bkStatus"></div>
+          </div>
+        </div>
+
+        <div class="bk-grid">
+          <div class="bk-card">
+            <div class="bk-title">📌 Per Project</div>
+            <div id="bkProject"></div>
+          </div>
+          <div class="bk-card">
+            <div class="bk-title">🖥 Per Tempat Eksekusi</div>
+            <div id="bkExec"></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- WEEKLY PROGRESS -->
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">📅 <span>Progress Mingguan</span>
+          <span class="badge b-green" id="weekRangeLbl">Minggu ini</span>
+        </div>
+        <button class="btn" id="loadWeekBtn" onclick="loadWeek()" style="padding:4px 10px;font-size:11px">↻ Load Minggu</button>
+      </div>
+      <div class="card-body" id="weekContent">
+        <div class="empty-state">
+          <div class="empty-icon">📅</div>
+          <div class="empty-text">Klik "Load Minggu" untuk kalkulasi progress 7 hari.</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /pane-dash -->
+</div><!-- /wrap -->
+
+<!-- MODAL CONFIG -->
+<div class="overlay" id="configOverlay">
+  <div class="modal">
+    <h2>⚙ Konfigurasi API</h2>
+    <p>Tempelkan URL Google Apps Script Web App Anda di bawah ini untuk menghubungkan ke Google Sheets.</p>
+    <div class="fg">
+      <label class="lbl">Apps Script URL</label>
+      <input class="fi" id="cfgUrl" type="text" placeholder="https://script.google.com/macros/s/...">
+    </div>
+    <details>
+      <summary style="cursor:pointer;font-size:11px;color:var(--text-2);margin-top:8px">💡 Cara setup (klik untuk lihat)</summary>
+      <div class="setup-steps">
+        1. Buat Google Sheets baru → catat Spreadsheet ID dari URL<br>
+        2. Extensions → Apps Script → paste kode dari <code>apps-script.gs</code><br>
+        3. Ganti <code>SPREADSHEET_ID</code> dengan ID milik Anda<br>
+        4. Deploy → New Deployment → Web App<br>
+        5. Who has access: <code>Anyone</code><br>
+        6. Copy URL → paste di sini
+      </div>
+    </details>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Batal</button>
+      <button class="btn primary" onclick="saveConfig()">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<script>
+'use strict';
+
+/* ================================================================
+   CONSTANTS
+   ================================================================ */
+const PROJECTS = [
+  'Analis Kopi Pro',
+  'Template Keuangan Pribadi',
+  'Sistem Web Kopi',
+  'Konten Ruang Analis',
+  'Konten Ngopi Heula Ngabs',
+  'Project Accurate',
+  'Strategi Bisnis Kopi'
+];
+
+const EXEC_PLACES = [
+  'Manual',
+  'Codex',
+  'OpenAI API',
+  'Project Ruang Analis',
+  'Project Bisnis Kopi',
+  'Project Accurate',
+  'Google Sheets',
+  'Lainnya'
+];
+
+const STATUSES  = ['Backlog','Today','In Progress','Waiting','Review','Done'];
+const ENERGIES  = ['Ringan','Sedang','Berat'];
+
+const CAT_LABEL = { heavy:'🔥 Kerja Berat', light:'💼 Kerja Ringan', ai_codex:'🤖 AI/Codex' };
+
+const STATUS_COLOR = {
+  'Done':'var(--green)', 'In Progress':'var(--amber)', 'Review':'var(--purple)',
+  'Today':'var(--blue)', 'Waiting':'var(--orange)', 'Backlog':'var(--text-3)'
+};
+
+/* ================================================================
+   STATE
+   ================================================================ */
+const S = {
+  apiUrl:  localStorage.getItem('cc_api') || '',
+  date:    today(),
+  cache:   {},      // { dateStr: formData }
+  weekData: null,
+  tab:     'daily',
+  timer:   null,
+};
+
+/* ================================================================
+   UTILS
+   ================================================================ */
+function today() { return new Date().toISOString().split('T')[0]; }
+
+function uid() { return Math.random().toString(36).slice(2,9) + Date.now().toString(36); }
+
+function escH(s) {
+  return String(s||'')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function fmtDate(d) {
+  return new Date(d+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+
+function weekDates(d) {
+  const dt = new Date(d+'T00:00:00');
+  const dow = dt.getDay();
+  const mon = new Date(dt);
+  mon.setDate(dt.getDate() - (dow === 0 ? 6 : dow - 1));
+  return Array.from({length:7},(_,i)=>{
+    const x=new Date(mon); x.setDate(mon.getDate()+i);
+    return x.toISOString().split('T')[0];
+  });
+}
+
+function weekLabel(dates) {
+  const a = new Date(dates[0]+'T00:00:00');
+  const b = new Date(dates[6]+'T00:00:00');
+  const o = {day:'numeric',month:'short'};
+  return a.toLocaleDateString('id-ID',o)+' – '+b.toLocaleDateString('id-ID',o);
+}
+
+function dayName(d) {
+  return ['Min','Sen','Sel','Rab','Kam','Jum','Sab'][new Date(d+'T00:00:00').getDay()];
+}
+
+function dayNum(d) { return new Date(d+'T00:00:00').getDate(); }
+
+/* ================================================================
+   DEFAULT DATA
+   ================================================================ */
+function defaultTasks() {
+  return [
+    {id:uid(),category:'heavy', name:'Cek optimasi Jurnal_Harian sudah sampai mana',  project:'',                       execution_place:'Manual',    status:'Today',energy:'Berat', next_action:'',done:false,notes:''},
+    {id:uid(),category:'light', name:'Engagement Ruang Analis 10 menit',               project:'Konten Ruang Analis',    execution_place:'Manual',    status:'Today',energy:'Ringan',next_action:'',done:false,notes:''},
+    {id:uid(),category:'light', name:'Catat masalah produksi kopi',                    project:'Strategi Bisnis Kopi',   execution_place:'Manual',    status:'Today',energy:'Ringan',next_action:'',done:false,notes:''},
+    {id:uid(),category:'ai_codex',name:'Kirim prompt buka/tutup + preorder ke Codex',  project:'Sistem Web Kopi',        execution_place:'Codex',     status:'Today',energy:'Sedang',next_action:'',done:false,notes:''},
+    {id:uid(),category:'ai_codex',name:'Buat struktur panduan Template Keuangan Pribadi',project:'Template Keuangan Pribadi',execution_place:'OpenAI API',status:'Today',energy:'Sedang',next_action:'',done:false,notes:''},
+  ];
+}
+
+function emptyData(date) {
+  return {
+    date, focus_main:'', focus_secondary:'', focus_notes:'',
+    tasks: defaultTasks(),
+    done_today:'', unfinished:'', blockers:'', next_action:'',
+    review_progress:'', review_blocker:'', review_next_priority:'',
+    updated_at: null
+  };
+}
+
+/* ================================================================
+   API
+   ================================================================ */
+async function apiGet(params) {
+  if (!S.apiUrl) return null;
+  const u = new URL(S.apiUrl);
+  Object.entries(params).forEach(([k,v]) => u.searchParams.set(k,v));
+  const r = await fetch(u.toString());
+  if (!r.ok) throw new Error('HTTP '+r.status);
+  return r.json();
+}
+async function apiPost(body) {
+  if (!S.apiUrl) return null;
+  const r = await fetch(S.apiUrl, {
+    method: 'POST',
+    redirect: 'follow',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
+}
+
+/* ================================================================
+   FORM READ / WRITE
+   ================================================================ */
+function readForm() {
+  return {
+    date: S.date,
+    focus_main:          v('focusMain'),
+    focus_secondary:     v('focusSecondary'),
+    focus_notes:         v('focusNotes'),
+    tasks:               readTasks(),
+    done_today:          v('doneToday'),
+    unfinished:          v('unfinished'),
+    blockers:            v('blockers'),
+    next_action:         v('nextAction'),
+    review_progress:     v('revProgress'),
+    review_blocker:      v('revBlocker'),
+    review_next_priority:v('revNext'),
+    updated_at: new Date().toISOString()
+  };
+}
+
+function v(id) { return document.getElementById(id).value; }
+
+function readTasks() {
+  const tasks = [];
+  ['heavy','light','ai_codex'].forEach(cat => {
+    document.querySelectorAll(`#list-${cat} .task-item`).forEach(el => {
+      tasks.push({
+        id:             el.dataset.id,
+        category:       cat,
+        name:           el.querySelector('.task-name').value,
+        project:        el.querySelector('.t-proj').value,
+        execution_place:el.querySelector('.t-exec').value,
+        status:         el.querySelector('.t-status').value,
+        energy:         el.querySelector('.t-energy').value,
+        next_action:    el.querySelector('.t-next').value,
+        done:           el.querySelector('.task-cb').checked,
+        notes:          el.querySelector('.t-notes').value
+      });
+    });
+  });
+  return tasks;
+}
+
+function fillForm(data) {
+  set('focusMain',           data.focus_main||'');
+  set('focusSecondary',      data.focus_secondary||'');
+  set('focusNotes',          data.focus_notes||'');
+  set('doneToday',           data.done_today||'');
+  set('unfinished',          data.unfinished||'');
+  set('blockers',            data.blockers||'');
+  set('nextAction',          data.next_action||'');
+  set('revProgress',         data.review_progress||'');
+  set('revBlocker',          data.review_blocker||'');
+  set('revNext',             data.review_next_priority||'');
+
+  const tasks = data.tasks || [];
+  ['heavy','light','ai_codex'].forEach(cat => {
+    const list = document.getElementById(`list-${cat}`);
+    list.innerHTML = '';
+    tasks.filter(t=>t.category===cat).forEach(t => list.appendChild(buildTaskEl(t)));
+  });
+  refreshBadges();
+  updateDash();
+}
+
+function set(id, val) { document.getElementById(id).value = val; }
+
+/* ================================================================
+   TASK ELEMENT
+   ================================================================ */
+function projOpts(sel='') {
+  return ['<option value="">— Project —</option>',
+    ...PROJECTS.map(p=>`<option value="${escH(p)}"${p===sel?' selected':''}>${escH(p)}</option>`)
+  ].join('');
+}
+function execOpts(sel='') {
+  return ['<option value="">— Tempat Eksekusi —</option>',
+    ...EXEC_PLACES.map(e=>`<option value="${escH(e)}"${e===sel?' selected':''}>${escH(e)}</option>`)
+  ].join('');
+}
+function statusOpts(sel='Today') {
+  return STATUSES.map(s=>`<option value="${s}"${s===sel?' selected':''}>${s}</option>`).join('');
+}
+function energyOpts(sel='Sedang') {
+  return ENERGIES.map(e=>`<option value="${e}"${e===sel?' selected':''}>${e}</option>`).join('');
+}
+
+function buildTaskEl(t) {
+  const div = document.createElement('div');
+  div.className = 'task-item' + (t.done?' done':'');
+  div.dataset.id = t.id;
+
+  div.innerHTML = `
+    <div class="task-head">
+      <input type="checkbox" class="task-cb" ${t.done?'checked':''} onchange="cbChange(this)">
+      <input type="text" class="task-name${t.done?' striked':''}" value="${escH(t.name)}" placeholder="Nama task..." oninput="onChange()">
+      <div class="task-quick-meta">
+        <span class="qm-chip t-proj-chip" title="${escH(t.project)}">${escH(t.project)||'–'}</span>
+        <span class="qm-chip t-exec-chip" title="${escH(t.execution_place)}">${escH(t.execution_place)||'–'}</span>
+      </div>
+      <button class="expand-btn" onclick="toggleDetail(this)">▼</button>
+    </div>
+    <div class="task-detail">
+      <div class="td-grid">
+        <div class="td-item">
+          <label>Project</label>
+          <select class="ts t-proj" onchange="syncChip(this,'proj');onChange()">${projOpts(t.project)}</select>
+        </div>
+        <div class="td-item">
+          <label>Tempat Eksekusi</label>
+          <select class="ts t-exec" onchange="syncChip(this,'exec');onChange()">${execOpts(t.execution_place)}</select>
+        </div>
+        <div class="td-item">
+          <label>Status</label>
+          <select class="ts t-status" onchange="onChange()">${statusOpts(t.status)}</select>
+        </div>
+        <div class="td-item">
+          <label>Energi</label>
+          <select class="ts t-energy" onchange="onChange()">${energyOpts(t.energy)}</select>
+        </div>
+      </div>
+      <div class="td-item" style="margin-bottom:7px">
+        <label>Next Action</label>
+        <input type="text" class="ti t-next" value="${escH(t.next_action||'')}" placeholder="Tindakan selanjutnya..." oninput="onChange()">
+      </div>
+      <div class="td-item" style="margin-bottom:7px">
+        <label>Catatan</label>
+        <textarea class="task-notes-i t-notes" oninput="onChange()">${escH(t.notes||'')}</textarea>
+      </div>
+      <div style="display:flex;justify-content:flex-end">
+        <button class="task-del-btn" onclick="delTask(this)">🗑 Hapus</button>
+      </div>
+    </div>
+  `;
+  return div;
+}
+
+function syncChip(sel, type) {
+  const item = sel.closest('.task-item');
+  const chipClass = type==='proj' ? '.t-proj-chip' : '.t-exec-chip';
+  const chip = item.querySelector(chipClass);
+  chip.textContent = sel.value || '–';
+  chip.title = sel.value || '–';
+}
+
+function toggleDetail(btn) {
+  const d = btn.closest('.task-item').querySelector('.task-detail');
+  const open = d.classList.toggle('open');
+  btn.textContent = open ? '▲' : '▼';
+}
+
+function cbChange(cb) {
+  const item = cb.closest('.task-item');
+  const nm   = item.querySelector('.task-name');
+  const st   = item.querySelector('.t-status');
+  if (cb.checked) {
+    item.classList.add('done');
+    nm.classList.add('striked');
+    if (st) st.value = 'Done';
+  } else {
+    item.classList.remove('done');
+    nm.classList.remove('striked');
+    if (st && st.value==='Done') st.value = 'Today';
+  }
+  refreshBadges(); updateDash(); autoSave();
+}
+
+function delTask(btn) {
+  if (!confirm('Hapus task ini?')) return;
+  btn.closest('.task-item').remove();
+  refreshBadges(); updateDash(); autoSave();
+}
+
+function addTask(cat) {
+  const t = {
+    id:uid(), category:cat, name:'', project:'', execution_place:'',
+    status:'Today', energy:'Sedang', next_action:'', done:false, notes:''
+  };
+  const list = document.getElementById(`list-${cat}`);
+  const el   = buildTaskEl(t);
+  list.appendChild(el);
+  const detail = el.querySelector('.task-detail');
+  detail.classList.add('open');
+  el.querySelector('.expand-btn').textContent = '▲';
+  el.querySelector('.task-name').focus();
+  refreshBadges(); autoSave();
+}
+
+function refreshBadges() {
+  ['heavy','light','ai_codex'].forEach(cat => {
+    const all  = document.querySelectorAll(`#list-${cat} .task-item`).length;
+    const done = document.querySelectorAll(`#list-${cat} .task-item.done`).length;
+    const ids  = {heavy:'bg-heavy', light:'bg-light', ai_codex:'bg-ai'};
+    document.getElementById(ids[cat]).textContent = `${done}/${all}`;
+  });
+}
+
+function onChange() { autoSave(); }
+
+/* ================================================================
+   SAVE / FETCH
+   ================================================================ */
+async function fetchDate(d) {
+  setSave('loading');
+  if (S.cache[d]) { fillForm(S.cache[d]); setSave('saved'); return; }
+
+  if (!S.apiUrl) {
+    const def = emptyData(d);
+    S.cache[d] = def;
+    fillForm(def);
+    setSave('idle');
+    return;
+  }
+
+  try {
+    const res = await apiGet({action:'get', date:d});
+    if (res && res.data) {
+      if (typeof res.data.tasks==='string') {
+        try { res.data.tasks = JSON.parse(res.data.tasks); } catch(e) { res.data.tasks=[]; }
+      }
+      S.cache[d] = res.data;
+      fillForm(res.data);
+      setSave('saved');
+    } else {
+      const def = emptyData(d);
+      S.cache[d] = def;
+      fillForm(def);
+      setSave('idle');
+    }
+  } catch(e) {
+    console.error(e);
+    const def = emptyData(d);
+    S.cache[d] = def;
+    fillForm(def);
+    setSave('error');
+    toast('Gagal ambil data dari Sheets.','err');
+  }
+}
+
+async function doSave() {
+  const data = readForm();
+  S.cache[S.date] = data;
+  if (!S.apiUrl) {
+    setSave('saved');
+    toast('Tersimpan di cache lokal (API belum diset).','inf');
+    updateDash();
+    return;
+  }
+  setSave('saving');
+  try {
+    await apiPost({action:'save', data});
+    setSave('saved');
+    toast('Tersimpan ke Google Sheets ✓','ok');
+    updateDash();
+  } catch(e) {
+    console.error(e);
+    setSave('error');
+    toast('Gagal simpan. Data tetap di cache lokal.','err');
+  }
+}
+
+function autoSave() {
+  clearTimeout(S.timer);
+  setSave('pending');
+  S.timer = setTimeout(doSave, 2200);
+}
+
+async function doRefresh() {
+  delete S.cache[S.date];
+  await fetchDate(S.date);
+  toast('Data di-refresh!','ok');
+}
+
+async function doSaveBeforeSwitch(newDate) {
+  const data = readForm();
+  S.cache[S.date] = data;
+  if (S.apiUrl) {
+    setSave('saving');
+    try { await apiPost({action:'save',data}); setSave('saved'); }
+    catch(e) { setSave('error'); }
+  }
+}
+
+/* ================================================================
+   DASHBOARD CALC
+   ================================================================ */
+function calcStats(tasks) {
+  const total    = tasks.length;
+  const done     = tasks.filter(t=>t.done||t.status==='Done').length;
+  const inProg   = tasks.filter(t=>t.status==='In Progress').length;
+  const remain   = tasks.filter(t=>!t.done&&t.status!=='Done').length;
+  const pct      = total>0 ? Math.round(done/total*100) : 0;
+  return {total,done,inProg,remain,pct};
+}
+
+function groupBy(tasks, key) {
+  const m = {};
+  tasks.forEach(t => {
+    const k = t[key] || '—';
+    if (!m[k]) m[k]={total:0,done:0};
+    m[k].total++;
+    if (t.done||t.status==='Done') m[k].done++;
+  });
+  return m;
+}
+
+function updateDash() {
+  const tasks = readTasks();
+  const d = S.date;
+
+  document.getElementById('dashDayLbl').textContent =
+    fmtDate(d).split(',')[0] + ' · ' + d;
+
+  if (tasks.length===0) {
+    ['sTotal','sDone','sProgress','sRemain'].forEach(id=>document.getElementById(id).textContent='0');
+    document.getElementById('dailyPct').textContent='0%';
+    document.getElementById('dailyBar').style.width='0%';
+    document.getElementById('dailyMeta').textContent='Belum ada task untuk hari ini.';
+    ['bkCategory','bkStatus','bkProject','bkExec'].forEach(id=>{
+      document.getElementById(id).innerHTML = '<div class="empty-state" style="padding:16px"><div class="empty-text">Belum ada data.</div></div>';
+    });
+    return;
+  }
+
+  const st = calcStats(tasks);
+  document.getElementById('sTotal').textContent   = st.total;
+  document.getElementById('sDone').textContent    = st.done;
+  document.getElementById('sProgress').textContent= st.inProg;
+  document.getElementById('sRemain').textContent  = st.remain;
+
+  document.getElementById('dailyPct').textContent = st.pct+'%';
+  const bar = document.getElementById('dailyBar');
+  bar.style.width = st.pct+'%';
+  bar.className   = 'prog-fill' + (st.pct>=80?' g': st.pct>=50?'': ' a');
+  document.getElementById('dailyMeta').textContent =
+    `${st.done} dari ${st.total} task selesai  ·  ${st.remain} belum selesai  ·  ${st.inProg} sedang berjalan`;
+
+  // per kategori
+  renderBk('bkCategory', groupBy(tasks,'category'),
+    k => CAT_LABEL[k]||k, 'var(--indigo)');
+
+  // per status (ordered)
+  const smRaw  = groupBy(tasks,'status');
+  const smOrd  = {};
+  ['Done','In Progress','Review','Today','Waiting','Backlog'].forEach(s=>{ if(smRaw[s]) smOrd[s]=smRaw[s]; });
+  Object.keys(smRaw).forEach(s=>{ if(!smOrd[s]) smOrd[s]=smRaw[s]; });
+  renderBk('bkStatus', smOrd, k=>k, 'var(--blue)', true);
+
+  // per project
+  const withProj = tasks.filter(t=>t.project);
+  if (withProj.length>0) renderBk('bkProject', groupBy(withProj,'project'), k=>k, 'var(--green)');
+  else document.getElementById('bkProject').innerHTML='<div class="empty-state" style="padding:16px"><div class="empty-text">Isi field project pada task.</div></div>';
+
+  // per exec place
+  const withExec = tasks.filter(t=>t.execution_place);
+  if (withExec.length>0) renderBk('bkExec', groupBy(withExec,'execution_place'), k=>k, 'var(--orange)');
+  else document.getElementById('bkExec').innerHTML='<div class="empty-state" style="padding:16px"><div class="empty-text">Isi field tempat eksekusi pada task.</div></div>';
+}
+
+function renderBk(containerId, map, labelFn, color, useStatusColor=false) {
+  const el    = document.getElementById(containerId);
+  const maxT  = Math.max(...Object.values(map).map(v=>v.total),1);
+  const rows  = Object.entries(map);
+  if (!rows.length) {
+    el.innerHTML='<div class="empty-state" style="padding:12px"><div class="empty-text">Tidak ada data.</div></div>';
+    return;
+  }
+  el.innerHTML = rows.map(([k,val])=>{
+    const pct     = Math.round(val.done/val.total*100);
+    const barW    = Math.round(val.total/maxT*100);
+    const barCol  = useStatusColor ? (STATUS_COLOR[k]||color) : color;
+    return `
+      <div class="bk-row">
+        <span class="bk-lbl" title="${escH(labelFn(k))}">${escH(labelFn(k))}</span>
+        <div class="bk-bar-track">
+          <div class="bk-bar-fill" style="width:${barW}%;background:${barCol}"></div>
+        </div>
+        <span class="bk-count">${val.done}/${val.total}</span>
+        <span class="bk-pct">${pct}%</span>
+      </div>`;
+  }).join('');
+}
+
+/* ================================================================
+   WEEKLY
+   ================================================================ */
+async function loadWeek() {
+  const btn = document.getElementById('loadWeekBtn');
+  btn.textContent='⏳ Loading...'; btn.disabled=true;
+
+  const dates = weekDates(S.date);
+  document.getElementById('weekRangeLbl').textContent = weekLabel(dates);
+
+  let wmap = {};
+
+  // Fetch from API
+  if (S.apiUrl) {
+    try {
+      const res = await apiGet({action:'getRange', from:dates[0], to:dates[6]});
+      if (res && res.data) {
+        res.data.forEach(row => {
+          if (typeof row.tasks==='string') { try { row.tasks=JSON.parse(row.tasks); } catch(e){ row.tasks=[]; } }
+          wmap[row.date] = row;
+        });
+      }
+    } catch(e) { console.warn('Week fetch warn:',e); }
+  }
+
+  // Merge local cache
+  Object.entries(S.cache).forEach(([d,data])=>{ if(dates.includes(d)) wmap[d]=data; });
+
+  // Always merge today from DOM
+  wmap[S.date] = {...readForm(), tasks: readTasks()};
+
+  S.weekData = wmap;
+  renderWeek(dates, wmap);
+  btn.textContent='↻ Load Minggu'; btn.disabled=false;
+}
+
+function renderWeek(dates, wmap) {
+  const t0 = today();
+  const allTasks = [];
+  dates.forEach(d => {
+    const dd = wmap[d];
+    if (dd && dd.tasks) dd.tasks.forEach(t => allTasks.push({...t,_d:d}));
+  });
+
+  const wst = calcStats(allTasks);
+  let html = '';
+
+  // Weekly overall bar
+  html += `
+    <div class="prog-card" style="margin-bottom:12px">
+      <div class="prog-top">
+        <span class="prog-name">Progress Minggu Ini — Semua Hari</span>
+        <span class="prog-pct" style="color:var(--green)">${wst.pct}%</span>
+      </div>
+      <div class="prog-track">
+        <div class="prog-fill g" style="width:${wst.pct}%"></div>
+      </div>
+      <div class="prog-meta">${wst.done} dari ${wst.total} task selesai minggu ini  ·  ${wst.remain} belum selesai</div>
+    </div>`;
+
+  // Per-day grid
+  html += '<div class="week-grid">';
+  dates.forEach(d => {
+    const dd    = wmap[d];
+    const tks   = dd&&dd.tasks ? dd.tasks : [];
+    const ds    = calcStats(tks);
+    const isT   = d===t0;
+    const hasD  = tks.length>0;
+    html += `
+      <div class="wday${isT?' is-today':''}${!hasD?' no-data':''}"
+           onclick="jumpDate('${d}')" title="Ke ${d}">
+        <div class="wday-name">${dayName(d)}</div>
+        <div class="wday-num">${dayNum(d)}</div>
+        <div class="wday-pct">${hasD?ds.pct+'%':'—'}</div>
+        <div class="wday-mini"><div class="wday-mini-fill" style="width:${ds.pct}%"></div></div>
+      </div>`;
+  });
+  html += '</div>';
+
+  // Weekly breakdowns
+  if (allTasks.length>0) {
+    html += '<div class="bk-grid" style="margin-top:10px">';
+
+    const pmap = groupBy(allTasks.filter(t=>t.project),'project');
+    if (Object.keys(pmap).length) {
+      const sorted = Object.fromEntries(Object.entries(pmap).sort((a,b)=>b[1].total-a[1].total));
+      html += `<div class="bk-card">
+        <div class="bk-title">📌 Per Project — Minggu Ini</div>
+        ${bkHTML(sorted,k=>k,'var(--green)')}
+      </div>`;
+    }
+
+    const emap = groupBy(allTasks.filter(t=>t.execution_place),'execution_place');
+    if (Object.keys(emap).length) {
+      const sorted = Object.fromEntries(Object.entries(emap).sort((a,b)=>b[1].total-a[1].total));
+      html += `<div class="bk-card">
+        <div class="bk-title">🖥 Per Tempat Eksekusi — Minggu Ini</div>
+        ${bkHTML(sorted,k=>k,'var(--orange)')}
+      </div>`;
+    }
+
+    html += '</div>';
+
+    // Weekly category + status
+    html += '<div class="bk-grid">';
+    const cmap = groupBy(allTasks,'category');
+    html += `<div class="bk-card">
+      <div class="bk-title">📁 Per Kategori — Minggu Ini</div>
+      ${bkHTML(cmap,k=>CAT_LABEL[k]||k,'var(--indigo)')}
+    </div>`;
+
+    const smRaw = groupBy(allTasks,'status');
+    const smOrd = {};
+    ['Done','In Progress','Review','Today','Waiting','Backlog'].forEach(s=>{ if(smRaw[s]) smOrd[s]=smRaw[s]; });
+    Object.keys(smRaw).forEach(s=>{ if(!smOrd[s]) smOrd[s]=smRaw[s]; });
+    html += `<div class="bk-card">
+      <div class="bk-title">🏷 Per Status — Minggu Ini</div>
+      ${bkHTML(smOrd,k=>k,'var(--blue)',true)}
+    </div>`;
+    html += '</div>';
+  }
+
+  document.getElementById('weekContent').innerHTML = html;
+}
+
+function bkHTML(map, labelFn, color, useStatusColor=false) {
+  const maxT = Math.max(...Object.values(map).map(v=>v.total),1);
+  return Object.entries(map).map(([k,val])=>{
+    const pct   = Math.round(val.done/val.total*100);
+    const barW  = Math.round(val.total/maxT*100);
+    const col   = useStatusColor ? (STATUS_COLOR[k]||color) : color;
+    return `
+      <div class="bk-row">
+        <span class="bk-lbl" title="${escH(labelFn(k))}">${escH(labelFn(k))}</span>
+        <div class="bk-bar-track">
+          <div class="bk-bar-fill" style="width:${barW}%;background:${col}"></div>
+        </div>
+        <span class="bk-count">${val.done}/${val.total}</span>
+        <span class="bk-pct">${pct}%</span>
+      </div>`;
+  }).join('');
+}
+
+function jumpDate(d) {
+  document.getElementById('datePicker').value = d;
+  goTab('daily');
+  doSaveBeforeSwitch(d).then(()=>{ S.date=d; fetchDate(d); });
+}
+
+/* ================================================================
+   UI HELPERS
+   ================================================================ */
+function goTab(tab) {
+  S.tab = tab;
+  document.querySelectorAll('.tab-btn').forEach((btn,i) => {
+    btn.classList.toggle('active', ['daily','dash'][i]===tab);
+  });
+  document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById(`pane-${tab}`).classList.add('active');
+  if (tab==='dash') updateDash();
+}
+
+function setSave(s) {
+  const pill  = document.getElementById('savePill');
+  const lbl   = document.getElementById('saveLabel');
+  pill.className = 'save-pill ' + s;
+  lbl.textContent = {
+    idle:'SIAP', pending:'ANTRI...', loading:'MEMUAT...',
+    saving:'MENYIMPAN...', saved:'TERSIMPAN ✓', error:'GAGAL SIMPAN'
+  }[s]||'SIAP';
+}
+
+function toast(msg, type='inf') {
+  const w = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  const ico = {ok:'✓',err:'✕',inf:'ℹ'}[type]||'•';
+  el.innerHTML = `<span>${ico}</span><span>${msg}</span>`;
+  w.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity .3s'; setTimeout(()=>el.remove(),400); }, 3200);
+}
+
+function openModal() {
+  document.getElementById('cfgUrl').value = S.apiUrl;
+  document.getElementById('configOverlay').classList.add('open');
+}
+function closeModal() { document.getElementById('configOverlay').classList.remove('open'); }
+function saveConfig() {
+  const u = document.getElementById('cfgUrl').value.trim();
+  S.apiUrl = u;
+  localStorage.setItem('cc_api', u);
+  closeModal();
+  document.getElementById('setupNotice').style.display = u ? 'none' : '';
+  toast('Config tersimpan!','ok');
+  if (u) doRefresh();
+}
+
+function doReset() {
+  if (!confirm(`Reset semua data untuk ${S.date}?`)) return;
+  const def = emptyData(S.date);
+  S.cache[S.date] = def;
+  fillForm(def);
+  toast('Form direset ke default.','inf');
+}
+
+/* ================================================================
+   INIT
+   ================================================================ */
+async function init() {
+  const t = today();
+  document.getElementById('datePicker').value = t;
+  S.date = t;
+
+  if (!S.apiUrl) {
+    const n = document.getElementById('setupNotice');
+    n.style.display = 'flex';
+  }
+
+  await fetchDate(t);
+
+  // Date change
+  document.getElementById('datePicker').addEventListener('change', async e => {
+    const newD = e.target.value;
+    if (!newD || newD===S.date) return;
+    await doSaveBeforeSwitch(newD);
+    S.date = newD;
+    await fetchDate(newD);
+  });
+
+  // Form auto-save triggers
+  ['focusMain','focusSecondary','focusNotes','doneToday','unfinished',
+   'blockers','nextAction','revProgress','revBlocker','revNext'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', ()=>{
+      autoSave();
+      if (S.tab==='dash') updateDash();
+    });
+  });
+
+  // Ctrl/Cmd+S
+  document.addEventListener('keydown', e=>{
+    if ((e.ctrlKey||e.metaKey) && e.key==='s') { e.preventDefault(); doSave(); }
+  });
+
+  // Close modal on overlay click
+  document.getElementById('configOverlay').addEventListener('click', e=>{
+    if (e.target===document.getElementById('configOverlay')) closeModal();
+  });
+
+  // Beacon on unload
+  window.addEventListener('beforeunload', ()=>{
+    const data = readForm();
+    S.cache[S.date] = data;
+    if (S.apiUrl) {
+      navigator.sendBeacon(S.apiUrl, JSON.stringify({action:'save',data}));
+    }
+  });
+
+  console.log('⚡ Command Center Ngabs — ready.');
+}
+
+init();
+</script>
+</body>
+</html>
